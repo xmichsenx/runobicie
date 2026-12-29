@@ -1,17 +1,23 @@
 // Wszystkie dźwięki syntezowane w WebAudio – bez plików.
-let ac = null, master, musicBus, noiseBuf, vol = 0.7, musicOn = false, timer = 0;
+let ac = null, master, musicBus, sfxBus, noiseBuf, vol = { master: 0.7, music: 0.7, sfx: 1, mute: false }, musicOn = false, timer = 0;
 export function initAudio() {
   if (ac) { ac.resume(); return; }
   ac = new (window.AudioContext || window.webkitAudioContext)();
   const comp = ac.createDynamicsCompressor(); comp.threshold.value = -16; comp.ratio.value = 5; comp.connect(ac.destination);
-  master = ac.createGain(); master.gain.value = vol; master.connect(comp);
-  musicBus = ac.createGain(); musicBus.gain.value = 0.34; musicBus.connect(master);
+  master = ac.createGain(); master.connect(comp);
+  musicBus = ac.createGain(); musicBus.connect(master); sfxBus = ac.createGain(); sfxBus.connect(master); applyVol(0);
   noiseBuf = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = noiseBuf.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
 }
-export function setVolume(v) { vol = v; if (master) master.gain.setTargetAtTime(v, ac.currentTime, 0.02); }
+// v: { master, music, sfx: 0..1, mute }
+export function setVolume(v) { Object.assign(vol, v); applyVol(0.02); }
+function applyVol(ramp) {
+  if (!ac) return;
+  for (const [bus, v] of [[master, vol.mute ? 0 : vol.master], [musicBus, vol.music * 0.5], [sfxBus, vol.sfx]]) ramp ? bus.gain.setTargetAtTime(v, ac.currentTime, ramp) : (bus.gain.value = v);
+}
+export const musicPlaying = () => musicOn;
 
 function env(g, t, a, peak, d) { g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(peak, t + a); g.gain.exponentialRampToValueAtTime(0.0001, t + a + d); }
-function out(pan, bus) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan || 0)); p.connect(bus || master); return p; }
+function out(pan, bus) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, pan || 0)); p.connect(bus || sfxBus); return p; }
 function tone(type, f0, f1, dur, peak, { t = ac.currentTime, a = 0.005, pan = 0, bus, lp } = {}) {
   const o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
   env(g, t, a, peak, dur); let n = o; if (lp) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = lp; o.connect(f); n = f; } n.connect(g).connect(out(pan, bus)); o.start(t); o.stop(t + dur + a + 0.05);
@@ -52,7 +58,7 @@ export function sfx(name, v = 1, pan = 0) { if (ac && ac.state === 'running') S[
 let dr = null;
 export function drawHum(on, speed = 0, pitch = 0) {
   if (!ac) return;
-  if (on && !dr) { const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; f.type = 'bandpass'; f.Q.value = 5; g.gain.value = 0; o.connect(f).connect(g).connect(master); o.start(); dr = { o, f, g }; }
+  if (on && !dr) { const o = ac.createOscillator(), f = ac.createBiquadFilter(), g = ac.createGain(); o.type = 'sawtooth'; f.type = 'bandpass'; f.Q.value = 5; g.gain.value = 0; o.connect(f).connect(g).connect(sfxBus); o.start(); dr = { o, f, g }; }
   if (dr) { const t = ac.currentTime; if (on) { dr.o.frequency.setTargetAtTime(150 + pitch * 200, t, 0.05); dr.f.frequency.setTargetAtTime(500 + speed * 2200, t, 0.05); dr.g.gain.setTargetAtTime(0.03 + Math.min(1, speed) * 0.13, t, 0.04); } else { const d = dr; dr = null; d.g.gain.setTargetAtTime(0, t, 0.05); d.o.stop(t + 0.4); } }
 }
 

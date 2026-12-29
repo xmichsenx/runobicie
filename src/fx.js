@@ -153,7 +153,7 @@ export class FX {
       }
     }
   }
-  clear() { this.P.length = 0; for (const m of this.scorch) m.visible = false; }
+  clear() { this.P.length = 0; for (const o of this.bolts) { o.life = 0; o.a.visible = o.b.visible = o.c.visible = false; } for (const o of this.rings) o.m.visible = false; for (const m of this.scorch) m.visible = false; }
 }
 
 // runa rysowana w powietrzu przez bota – telegraf, z którego gracz odczytuje zaklęcie

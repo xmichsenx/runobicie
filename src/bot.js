@@ -4,34 +4,34 @@ import { Duelist } from './combat.js';
 import { SPELLS, ORDER } from './spells.js';
 import { makeRune, SH } from './fx.js';
 import { createMage } from './mage.js';
+import { T } from './i18n.js';
 
 const V3 = THREE.Vector3, rnd = (a, b) => a + Math.random() * (b - a);
 
 export const FOES = {
   dummy: {
-    name: 'MANEKIN', title: 'zawodowy worek treningowy', diff: 'TRENING', color: '#9ad14b',
+    color: '#9ad14b',
     look: { robe: 0xb98a52, robe2: 0x8a5a34, hat: 0xa8743c, skin: 0xd9b27a, glow: 0x9aff4a, head: 'hat' }, passive: true, hp: 100,
-    lines: { intro: 'Możesz mnie bić. Mam to w umowie.', hit: ['Jeszcze raz.', 'Notuję.', 'Premii i tak nie będzie.'], win: ['Jak?!'], cast: [], low: ['Słoma mi wychodzi.'] },
   },
   adept: {
-    name: 'KUBA OGIENEK', title: 'prymus z poprawki', diff: 'ŁATWY', color: '#ffc22e',
+    color: '#ffc22e',
     look: { robe: 0xc84a28, robe2: 0xf0b030, hat: 0x9c3020, skin: 0xf0b08a, glow: 0xffd23a, head: 'hat', goggles: true }, hp: 90,
     react: 0.32, dodge: 0.3, block: 0.22, gap: [1.4, 2.4], draw: 1.3, err: 0.075, speed: 4.7, dmg: 0.7, spells: ['spark', 'disarm', 'ice', 'fire', 'shield'],
-    lines: { intro: 'Mój tata zna dyrektora!', hit: ['Ała! To było nie fair!', 'Powiem mamie!', 'To nie było na egzaminie!'], win: ['Zdałem! ZDAŁEM!'], cast: ['Patrz na to!', 'Chyba tak to szło...'], low: ['Sędzia! Przerwa!'] },
   },
   mag: {
-    name: 'MORWENA CIERŃ', title: 'doktor nauk nieczystych', diff: 'ŚREDNI', color: '#4fe0c8',
+    color: '#4fe0c8',
     look: { robe: 0x2a7a78, robe2: 0xc83a78, hat: 0x1d4f5c, skin: 0xd8e0b8, glow: 0x5affc8, head: 'hood', metal: 0xe8e0d0 }, hp: 100,
     react: 0.22, dodge: 0.45, block: 0.36, gap: [0.85, 1.7], draw: 1.0, err: 0.045, speed: 5.4, dmg: 0.82, spells: ORDER,
-    lines: { intro: 'Potrzebuję ochotnika do sekcji.', hit: ['Zanotowane.', 'Ciekawa próbka bólu.', 'Zapłacisz za tę szatę.'], win: ['Wynik zgodny z hipotezą.'], cast: ['Nie ruszaj się.', 'To zaboli. Naukowo.'], low: ['Grupa kontrolna się buntuje!'] },
   },
   lord: {
-    name: 'LORD WĄTPIMORT', title: 'ten, którego imię zawsze ktoś przekręca', diff: 'KOSZMAR', color: '#ff4a66',
+    color: '#ff4a66',
     look: { robe: 0x3a2a4c, robe2: 0xa01c34, hat: 0x2a2030, skin: 0xd4d8d0, glow: 0xff3050, head: 'crown', wand: 0xe8dcc8, metal: 0xb8b0c8 }, hp: 120,
     react: 0.13, dodge: 0.75, block: 0.65, gap: [0.35, 0.85], draw: 0.68, err: 0.018, speed: 6.2, dmg: 1.0, spells: ORDER,
-    lines: { intro: 'W-Ą-T-P-I-M-O-R-T. To nie jest trudne.', hit: ['Tylko draśnięcie.', 'Śmiesz?!', 'Mam jeszcze sześć zapasowych dusz.'], win: ['Przeliteruj to na nagrobku.'], cast: ['Giń!', 'Na kolana!', 'Klękaj, mugo... młokosie!'], low: ['Niemożliwe! Miałem to w horoskopie!'] },
   },
 };
+
+// imiona i kwestie zależą od języka
+for (const k in FOES) for (const p of ['name', 'title', 'diff', 'lines']) Object.defineProperty(FOES[k], p, { get: () => T.foes[k][p] });
 
 export class Bot extends Duelist {
   constructor(scene, fx, on) {

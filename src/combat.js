@@ -1,6 +1,7 @@
 // Zasady walki: statystyki, pociski, statusy, obszary, beczki.
 import * as THREE from 'three';
 import { SPELLS } from './spells.js';
+import { T } from './i18n.js';
 import { segCapsule } from './physics.js';
 import { SH } from './fx.js';
 import { L_FX } from './pipeline.js';
@@ -21,7 +22,7 @@ export class Duelist {
     this.slowT = this.disarmT = this.burnT = this.healT = this.shieldT = this.shieldAge = this.dashT = this.sinceHit = 0; this.dashes = 2; this.dashCd = 0; this.burnTick = 0; this.dead = false;
   }
   center(v = new V3()) { return v.set(this.pos.x, this.pos.y + 1.15, this.pos.z); }
-  why(id) { const s = SPELLS[id]; if (this.disarmT > 0) return 'ROZBROJONY!'; if ((this.cds[id] || 0) > 0) return 'JESZCZE NIE GOTOWE'; if (this.mana < s.mana) return 'ZA MAŁO MANY'; return null; }
+  why(id) { const s = SPELLS[id]; if (this.disarmT > 0) return T.disarmed; if ((this.cds[id] || 0) > 0) return T.notReady; if (this.mana < s.mana) return T.noMana; return null; }
   can(id) { return !this.dead && !this.why(id); }
   // przyspieszanie w stronę zadanej prędkości; odrzuty wygasają naturalnie
   steer(wx, wz, dt) {

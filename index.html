@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="pl">
+<html lang="en">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>RUNOBICIE – pojedynki magów</title>
+<title>RUNOBICIE – Wizard Duels</title>
+<meta name="description" content="1v1 wizard duels against a bot. Cast spells by drawing runes with your mouse." />
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 2 30 28H2z' fill='%23ffc21a' stroke='%23000' stroke-width='3'/></svg>" />
 </head>
 <body>
@@ -18,7 +19,7 @@
   <div id="me">
     <div class="row"><span class="num" id="hpN">100</span><div class="bar hp"><i class="lag"></i><i class="fill"></i></div></div>
     <div class="row sm"><span class="num" id="mpN">100</span><div class="bar mp"><i class="fill"></i></div></div>
-    <div id="dash"><i></i><i></i><small>ZRYW</small><span id="meStat"></span></div>
+    <div id="dash"><i></i><i></i><small data-t="dashHud"></small><span id="meStat"></span></div>
   </div>
   <div id="book"></div>
   <div id="pop"></div>
@@ -32,25 +33,26 @@
 <div id="menu" class="scr">
   <div class="left">
     <h1><span>RUNO</span><span>BICIE</span></h1>
-    <p class="sub">Pojedynki magów. Bez egzaminu, bez litości.</p>
+    <p class="sub" data-t="sub"></p>
     <div id="foes"></div>
-    <button id="play" class="cta">DO BOJU</button>
+    <button id="play" class="cta" data-t="play"></button>
   </div>
   <div class="right panel">
-    <h3>KSIĘGA RUN</h3>
+    <div class="lang" role="group" aria-label="Language"><button data-l="en">EN</button><button data-l="pl">PL</button></div>
+    <h3 data-t="book"></h3>
     <div id="runes"></div>
-    <div class="keys"><p><kbd>MYSZ</kbd> celuj <kbd>PPM</kbd> trzymaj i rysuj, puść = czar</p><p><kbd>WASD</kbd> ruch <kbd>SPACJA</kbd> skok <kbd>SHIFT</kbd> zryw</p></div>
+    <div class="keys"><p><kbd data-t="keyMouse"></kbd> <span data-t="aim"></span> <kbd data-t="keyRmb"></kbd> <span data-t="draw"></span></p><p><kbd>WASD</kbd> <span data-t="move"></span> <kbd data-t="keySpace"></kbd> <span data-t="jump"></span> <kbd>SHIFT</kbd> <span data-t="dash"></span></p></div>
     <div class="opts">
-      <label>Czułość myszy <input id="oSens" type="range" min="0.3" max="2.5" step="0.05" /></label>
-      <label>Głośność <input id="oVol" type="range" min="0" max="1" step="0.05" /></label>
-      <label class="ck"><input id="oMus" type="checkbox" /> Muzyka</label>
-      <label class="ck"><input id="oAss" type="checkbox" /> Asysta celowania</label>
+      <label><span data-t="sens"></span> <input id="oSens" type="range" min="0.3" max="2.5" step="0.05" /></label>
+      <label class="ck"><input id="oAss" type="checkbox" /> <span data-t="assist"></span></label>
     </div>
+    <h4 data-t="sound"></h4>
+    <div class="snd"></div>
   </div>
 </div>
 
-<div id="pause" class="scr hide"><div class="panel mid"><h2>PAUZA</h2><button id="resume" class="cta">WRACAM</button><button id="quit" class="alt">DO MENU</button></div></div>
-<div id="end" class="scr hide"><div class="panel mid"><h2 id="endT"></h2><p id="endQ"></p><div id="stats"></div><button id="again" class="cta">REWANŻ</button><button id="next" class="alt">NASTĘPNY PRZECIWNIK</button><button id="back" class="alt">DO MENU</button></div></div>
+<div id="pause" class="scr hide"><div class="panel mid"><h2 data-t="pause"></h2><div class="snd"></div><button id="resume" class="cta" data-t="resume"></button><button id="quit" class="alt" data-t="quit"></button></div></div>
+<div id="end" class="scr hide"><div class="panel mid"><h2 id="endT"></h2><p id="endQ"></p><div id="stats"></div><button id="again" class="cta" data-t="again"></button><button id="next" class="alt" data-t="next"></button><button id="back" class="alt" data-t="quit"></button></div></div>
 <script type="module" src="/src/main.js"></script>
 </body>
 </html>

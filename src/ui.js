@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { SPELLS, ORDER } from './spells.js';
 import { SHAPES } from './shapes.js';
+import { T } from './i18n.js';
 
 const $ = (s) => document.querySelector(s);
 const path = (pts) => 'M' + pts.map((p) => `${(p[0] * 40 + 4).toFixed(1)} ${(p[1] * 40 + 4).toFixed(1)}`).join('L');
@@ -10,10 +11,16 @@ export const icon = (id) => { const s = SPELLS[id], p = SHAPES[s.shape], d = pat
 export class UI {
   constructor() {
     this.cv = $('#ink'); this.cx = this.cv.getContext('2d'); this.nums = []; this.ghosts = []; this.lag = [1, 1]; this.cache = {};
+    this.relang();
+    this.el = { hpN: $('#hpN'), mpN: $('#mpN'), hp: $('.hp .fill'), hpL: $('.hp .lag'), mp: $('.mp .fill'), fb: $('.big .fill'), fl: $('.big .lag'), cross: $('#cross'), fs: $('#foeStat'), ms: $('#meStat'), dash: [...document.querySelectorAll('#dash i')] };
+  }
+  // teksty zależne od języka
+  relang() {
+    this.cache = {}; document.title = T.title;
+    document.querySelectorAll('[data-t]').forEach((e) => { e.textContent = T[e.dataset.t]; });
     $('#book').innerHTML = ORDER.map((k) => `<div class="sp" data-k="${k}" style="--c:${SPELLS[k].css}">${icon(k)}<b>${SPELLS[k].name}</b><small>${SPELLS[k].mana}</small><u></u></div>`).join('');
     this.sp = Object.fromEntries([...document.querySelectorAll('.sp')].map((e) => [e.dataset.k, { e, u: e.querySelector('u') }]));
-    $('#runes').innerHTML = ORDER.map((k) => `<div class="rn" style="--c:${SPELLS[k].css}">${icon(k)}<div><b>${SPELLS[k].name}</b><span>${SPELLS[k].desc}</span></div><em>${SPELLS[k].mana} many</em></div>`).join('');
-    this.el = { hpN: $('#hpN'), mpN: $('#mpN'), hp: $('.hp .fill'), hpL: $('.hp .lag'), mp: $('.mp .fill'), fb: $('.big .fill'), fl: $('.big .lag'), cross: $('#cross'), fs: $('#foeStat'), ms: $('#meStat'), dash: [...document.querySelectorAll('#dash i')] };
+    $('#runes').innerHTML = ORDER.map((k) => `<div class="rn" style="--c:${SPELLS[k].css}">${icon(k)}<div><b>${SPELLS[k].name}</b><span>${SPELLS[k].desc}</span></div><em>${SPELLS[k].mana} ${T.mana}</em></div>`).join('');
   }
   resize() { const d = Math.min(devicePixelRatio || 1, 2); this.cv.width = innerWidth * d; this.cv.height = innerHeight * d; this.cx.setTransform(d, 0, 0, d, 0, 0); }
   show(id, on) { $('#' + id).classList.toggle('hide', !on); }
@@ -24,7 +31,7 @@ export class UI {
     this.lag[0] += (hp - this.lag[0]) * Math.min(1, dt * 3.5); this.lag[1] += (fh - this.lag[1]) * Math.min(1, dt * 3.5);
     this.set('hpn', E.hpN, 'text', String(Math.ceil(p.hp))); this.set('mpn', E.mpN, 'text', String(Math.floor(p.mana)));
     this.set('hp', E.hp, 'transform', sx(hp)); this.set('hpl', E.hpL, 'transform', sx(this.lag[0])); this.set('mp', E.mp, 'transform', sx(p.mana / 100)); this.set('fb', E.fb, 'transform', sx(fh)); this.set('fl', E.fl, 'transform', sx(this.lag[1]));
-    const st = (d) => [d.disarmT > 0 && 'ROZBROJONY', d.slowT > 0 && 'ZMROŻONY', d.burnT > 0 && 'PŁONIE', d.shieldT > 0 && 'TARCZA', d.healT > 0 && 'LECZENIE'].filter(Boolean).join(' · ');
+    const st = (d) => [d.disarmT > 0 && T.st.disarm, d.slowT > 0 && T.st.slow, d.burnT > 0 && T.st.burn, d.shieldT > 0 && T.st.shield, d.healT > 0 && T.st.heal].filter(Boolean).join(' · ');
     this.set('fs', E.fs, 'text', st(b)); this.set('ms', E.ms, 'text', st(p)); E.dash.forEach((e, i) => { const on = p.dashes > i; if (e._o !== on) { e._o = on; e.classList.toggle('on', on); } });
     for (const k of ORDER) { const { e, u } = this.sp[k], s = SPELLS[k], cd = p.cds[k] || 0, no = p.mana < s.mana || cd > 0 || p.disarmT > 0, hot = p.drawing && p.guess === k; if (e._n !== no) { e._n = no; e.classList.toggle('no', no); } if (e._h !== hot) { e._h = hot; e.classList.toggle('hot', hot); } this.set('cd' + k, u, 'height', cd > 0 ? `${Math.round((cd / s.cd) * 100)}%` : '0'); }
     if (this._d !== p.drawing) { this._d = p.drawing; E.cross.classList.toggle('off', p.drawing); }
@@ -42,7 +49,7 @@ export class UI {
     const e = document.createElement('span'); e.textContent = text; e.style.color = css; const u = parseFloat(getComputedStyle(document.body).fontSize) / 1.25; e.style.fontSize = `${u * 3.1 * size}px`; $('#nums').appendChild(e);
     this.nums.push({ e, p: pos.clone(), t: 0, vx: (Math.random() - 0.5) * 130, vy: -170 - Math.random() * 60, x: 0, y: 0 }); if (this.nums.length > 24) this.nums.shift().e.remove();
   }
-  clear() { for (const n of this.nums) n.e.remove(); this.nums = []; this.ghosts = []; $('#pop').innerHTML = ''; this.hint(''); }
+  clear() { for (const n of this.nums) n.e.remove(); this.nums = []; this.ghosts = []; this.cx.clearRect(0, 0, innerWidth, innerHeight); this._dirty = false; $('#pop').innerHTML = ''; this.hint(''); }
 
   frame(dt, cam, player) {
     const v = new THREE.Vector3();
