@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>RUNOBICIE – pojedynki magów</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 2 30 28H2z' fill='%23ffc21a' stroke='%23000' stroke-width='3'/></svg>" />
+</head>
+<body>
+<canvas id="game"></canvas>
+<canvas id="ink"></canvas>
+<svg width="0" height="0" style="position:absolute"><filter id="rough" x="-5%" y="-5%" width="110%" height="110%"><feTurbulence baseFrequency=".035" numOctaves="2" seed="4" /><feDisplacementMap in="SourceGraphic" scale="7" /></filter></svg>
+
+<div id="hud" class="hide">
+  <div id="foe"><div class="nm"><b id="foeName"></b><span id="foeStat"></span></div><div class="bar big"><i class="lag"></i><i class="fill"></i></div><div id="pips"></div></div>
+  <div id="say"></div>
+  <div id="cross"><i></i><i></i><i></i><i></i><em></em></div>
+  <div id="me">
+    <div class="row"><span class="num" id="hpN">100</span><div class="bar hp"><i class="lag"></i><i class="fill"></i></div></div>
+    <div class="row sm"><span class="num" id="mpN">100</span><div class="bar mp"><i class="fill"></i></div></div>
+    <div id="dash"><i></i><i></i><small>ZRYW</small><span id="meStat"></span></div>
+  </div>
+  <div id="book"></div>
+  <div id="pop"></div>
+  <div id="nums"></div>
+  <div id="hint"></div>
+</div>
+
+<div id="banner"></div>
+<div id="card"><div class="splash"></div><div class="txt"><h2></h2><p></p><q></q></div></div>
+
+<div id="menu" class="scr">
+  <div class="left">
+    <h1><span>RUNO</span><span>BICIE</span></h1>
+    <p class="sub">Pojedynki magów. Bez egzaminu, bez litości.</p>
+    <div id="foes"></div>
+    <button id="play" class="cta">DO BOJU</button>
+  </div>
+  <div class="right panel">
+    <h3>KSIĘGA RUN</h3>
+    <div id="runes"></div>
+    <div class="keys"><p><kbd>MYSZ</kbd> celuj <kbd>PPM</kbd> trzymaj i rysuj, puść = czar</p><p><kbd>WASD</kbd> ruch <kbd>SPACJA</kbd> skok <kbd>SHIFT</kbd> zryw</p></div>
+    <div class="opts">
+      <label>Czułość myszy <input id="oSens" type="range" min="0.3" max="2.5" step="0.05" /></label>
+      <label>Głośność <input id="oVol" type="range" min="0" max="1" step="0.05" /></label>
+      <label class="ck"><input id="oMus" type="checkbox" /> Muzyka</label>
+      <label class="ck"><input id="oAss" type="checkbox" /> Asysta celowania</label>
+    </div>
+  </div>
+</div>
+
+<div id="pause" class="scr hide"><div class="panel mid"><h2>PAUZA</h2><button id="resume" class="cta">WRACAM</button><button id="quit" class="alt">DO MENU</button></div></div>
+<div id="end" class="scr hide"><div class="panel mid"><h2 id="endT"></h2><p id="endQ"></p><div id="stats"></div><button id="again" class="cta">REWANŻ</button><button id="next" class="alt">NASTĘPNY PRZECIWNIK</button><button id="back" class="alt">DO MENU</button></div></div>
+<script type="module" src="/src/main.js"></script>
+</body>
+</html>
